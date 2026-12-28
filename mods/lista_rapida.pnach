@@ -1,0 +1,8 @@
+// A leitura de arquivo 0x10F458 contava ate 0x1000000 a toa entre uma consulta e outra ao disco (quase 2 s parado ao abrir a
+// lista de feiticos na pausa). A contagem cai para 0x10000; a conferencia de que a leitura terminou continua a mesma.
+patch=1,EE,2010F500,extended,3C020001
+patch=1,EE,2010F540,extended,3C020001
+patch=1,EE,2010F580,extended,3C020001
+patch=1,EE,2010F5E0,extended,3C020001
+patch=1,EE,2010F630,extended,3C020001
+patch=1,EE,2010F670,extended,3C020001

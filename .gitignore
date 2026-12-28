@@ -1,0 +1,24 @@
+# Lista de permitidos: tudo e ignorado, menos o codigo do projeto. Nada do jogo entra aqui.
+*
+!/.gitignore
+!/README.md
+!/CHANGELOG.md
+!/LICENÇAS.md
+!/AUDITORIA_v0.0.6.md
+!/launcher/
+!/launcher/*.cs
+!/launcher/*.ps1
+!/launcher/app.manifest
+!/launcher/icone.ico
+!/recursos/
+!/recursos/*.py
+!/recursos/bc7.c
+!/recursos/*.tsv
+!/release/
+!/release/*.ps1
+!/release/*.py
+!/release/runtime.patch
+!/mods/
+!/mods/*.pnach
+!/localizacao/
+!/localizacao/largo.patches

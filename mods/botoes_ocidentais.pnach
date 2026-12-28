@@ -1,0 +1,7 @@
+// Konjiki no Gash Bell!! Yuujou Tag Battle 2 (SLPS-25479, CRC E6DA8929): botoes no padrao ocidental.
+// Usar junto com PS2_PAD_SWAP_XO=1, que troca X e Circulo na entrada (menus: X confirma, Circulo cancela).
+// A rotina 0x142FC0 traduz botao fisico -> golpe; aqui ela e destrocada para o combate nao mudar.
+patch=1,EE,20143078,extended,30A20020
+patch=1,EE,20143084,extended,30A20020
+patch=1,EE,2014308C,extended,30A20040
+patch=1,EE,20143098,extended,30A20040

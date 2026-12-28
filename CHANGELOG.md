@@ -1,0 +1,21 @@
+# Mudanças
+
+## 0.0.6 (28/12/2026)
+- Distribuição modular: kit básico, jogo montado localmente, remaster opcional.
+- Gerenciador de recursos no launcher: download com pausa, retomada e SHA-256; geração local das texturas; remoção e limpeza.
+- Gerador `recursos/gerar_hd.py` (texturas originais, sem traduções).
+
+## 0.0.5
+- Launcher em português, inglês e japonês; ícone próprio; só abre com a cópia original.
+
+## 0.0.4
+- Texturas em alta, perfis Original, Remastered HD e Ultimate 4K, botões DualSense e Xbox.
+
+## 0.0.3
+- 16:9 em todas as telas, laterais dos filmes e lista rápida de feitiços na pausa.
+
+## 0.0.2
+- Tradução ampliada e nomes ocidentais.
+
+## 0.0.1
+- Primeira versão jogável no Windows: recompilação estática da CPU principal; GS, IOP e som emulados.

@@ -1,0 +1,41 @@
+"""Monta o kit publico (so codigo) e confere que nada do jogo entrou. Uso: python release/empacotar.py"""
+import glob, hashlib, io, os, subprocess, sys, zipfile
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(RAIZ)
+SAIDA = "dist/MamodoBattlesRecompiled-v0.0.6-kit.zip"
+itens = {  # nome no zip: arquivo
+    "Mamodo Battles Recompiled.exe": "Mamodo Battles Recompiled.exe",
+    "README.md": "README.md", "LICENÇAS.md": "LICENÇAS.md", "CHANGELOG.md": "CHANGELOG.md", "preparar.ps1": "release/preparar.ps1",
+    "LICENSE-GPL-3.0.txt": "tools/ps2-native-recomp/LICENSE", "LICENSE-MIT.txt": "tools/ps2-native-recomp/LICENSE-MIT.txt",
+    "localizacao/largo.patches": "localizacao/largo.patches",
+}
+for padrao in ("launcher/*.cs", "launcher/*.ps1", "launcher/app.manifest", "launcher/icone.ico", "mods/*.pnach",
+               "recursos/*.py", "recursos/bc7.c", "recursos/bc7.dll", "recursos/*.tsv"):
+    for f in glob.glob(padrao):
+        itens[f.replace("\\", "/")] = f
+patch = subprocess.run(["git", "-C", "tools/ps2-native-recomp", "diff", "--binary"], capture_output=True, check=True).stdout
+open("release/runtime.patch", "wb").write(patch)
+
+PROIBIDO = (".iso", ".bin", ".elf", ".dds", ".png", ".jpg", ".pss", ".ps2", ".txd", ".pth", ".safetensors", ".state")
+os.makedirs("dist", exist_ok=True)
+with zipfile.ZipFile(SAIDA, "w", zipfile.ZIP_DEFLATED) as z:
+    for nome, f in sorted(itens.items()):
+        z.write(f, nome)
+    z.writestr("runtime.patch", patch)
+
+ruins = []
+with zipfile.ZipFile(SAIDA) as z:
+    for i in z.infolist():
+        dados = z.read(i)
+        if i.filename.lower().endswith(PROIBIDO) or "slps" in i.filename.lower() or "ps2run" in i.filename.lower():
+            ruins.append((i.filename, "tipo proibido"))
+        if i.file_size > 1 << 20:
+            ruins.append((i.filename, "maior que 1 MB"))
+        for marca in (os.environ.get("USERNAME", "\0"),):
+            if marca.encode().lower() in dados.lower():
+                ruins.append((i.filename, "nome de usuario"))
+    n = len(z.infolist())
+print(SAIDA, n, "arquivos", os.path.getsize(SAIDA), "bytes SHA-256", hashlib.sha256(open(SAIDA, "rb").read()).hexdigest()[:16])
+print("problemas:", ruins or "nenhum")
+sys.exit(1 if ruins else 0)
