@@ -83,7 +83,12 @@ def um(a):   # um pacote do disco -> texturas (grava a imagem original uma vez)
             png = os.path.join(AQUI, "orig", h + ".png")
             if not os.path.exists(png):
                 Image.fromarray(px).save(png + ".%d" % os.getpid(), "PNG", compress_level=1)
-                os.replace(png + ".%d" % os.getpid(), png)
+                try:
+                    os.replace(png + ".%d" % os.getpid(), png)
+                except PermissionError:   # outro processo gravou a mesma imagem neste instante
+                    if not os.path.exists(png):
+                        raise
+                    os.remove(png + ".%d" % os.getpid())
             r.append((nome(ind, cl.tobytes(), t.bpp), h, m, k, t.nome))
     return r
 

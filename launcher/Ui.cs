@@ -412,6 +412,7 @@ class Launcher : Window {
         var sizes = res.Sizes(); long down = res.ToDownload(), free = res.Free(), packed, temps, env, raw, minutes;
         sizes.TryGetValue("pacote_compactado", out packed); sizes.TryGetValue("pacote_gravado", out raw); sizes.TryGetValue("temporarios", out temps);
         sizes.TryGetValue("ambiente", out env); sizes.TryGetValue("minutos", out minutes);
+        if (File.Exists(System.IO.Path.Combine(game.Root, @"recursos\venv\pronto.ok"))) env = 0;   // ja instalado nao ocupa de novo
         long need = down + env + temps + raw;
         Line(0, Text.Of("r.quality"), Text.Of("v.perfil." + (cfg.Profile == "original" ? "hd" : cfg.Profile)));
         Line(1, Text.Of("r.download"), Gb(down));
