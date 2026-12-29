@@ -1,5 +1,10 @@
 # Mudanças
 
+## 0.0.9 (29/12/2026)
+- Launcher: antes de atualizar um pacote, mostra quanto vai baixar.
+- Launcher: se a atualização falhar, o motivo aparece na tela (antes voltava sem avisar).
+- README: contador de downloads.
+
 ## 0.0.8 (29/12/2026)
 - Ultimate 4K volta à qualidade máxima: cartas em 3072×3072. O Remastered HD usa 1536×1536.
 - Pacotes sem repetição: o Ultimate guarda só a camada extra das cartas e lê o resto do HD.

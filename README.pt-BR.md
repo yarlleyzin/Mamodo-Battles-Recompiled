@@ -1,7 +1,8 @@
 <p align="center"><img src="docs/images/banner.jpg" alt="Mamodo Battles Recompiled" width="100%"></p>
 
 <p align="center">
-  <a href="https://github.com/yarlleyzin/Mamodo-Battles-Recompiled/releases"><img src="https://img.shields.io/badge/vers%C3%A3o-0.0.8_pr%C3%A9--lan%C3%A7amento-ffd628?style=for-the-badge&labelColor=150c2e" alt="Versão 0.0.8 pré-lançamento"></a>
+  <a href="https://github.com/yarlleyzin/Mamodo-Battles-Recompiled/releases"><img src="https://img.shields.io/badge/vers%C3%A3o-0.0.9_pr%C3%A9--lan%C3%A7amento-ffd628?style=for-the-badge&labelColor=150c2e" alt="Versão 0.0.9 pré-lançamento"></a>
+  <a href="https://github.com/yarlleyzin/Mamodo-Battles-Recompiled/releases"><img src="https://img.shields.io/github/downloads/yarlleyzin/Mamodo-Battles-Recompiled/total?style=for-the-badge&labelColor=150c2e&color=3fbf7f&label=downloads" alt="Total de downloads"></a>
   <img src="https://img.shields.io/badge/plataforma-Windows_x64-4a7dff?style=for-the-badge&labelColor=150c2e" alt="Plataforma: Windows x64">
   <a href="LICEN%C3%87AS.md"><img src="https://img.shields.io/badge/licen%C3%A7a-ver_LICEN%C3%87AS.md-e8233f?style=for-the-badge&labelColor=150c2e" alt="Licenças"></a>
 </p>

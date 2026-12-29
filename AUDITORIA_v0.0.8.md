@@ -3,7 +3,7 @@
 ## Publicação
 | Item | Valor |
 |---|---|
-| Repositório | https://github.com/yarlleyzin/Mamodo-Battles-Recompiled (**privado**) |
+| Repositório | https://github.com/yarlleyzin/Mamodo-Battles-Recompiled (privado na v0.0.8; aberto ao público em 29/12/2026, por decisão do autor) |
 | Release | https://github.com/yarlleyzin/Mamodo-Battles-Recompiled/releases/tag/v0.0.8 (pré-lançamento) |
 | Commit e tag | o commit apontado pela tag `v0.0.8` |
 | Lançamento público | **não pronto** (veja Pendências) |
@@ -71,7 +71,7 @@ O pacote local com traduções não mostra Remover, porque o launcher não conse
 
 **Desempenho** (treino, cerca de 30 s, 1080p em tela cheia, RTX 4050, uma medição por perfil): Original 60,0 FPS, HD 60,0, Ultimate 59,8. Nenhum quadro passou de 20 ms.
 
-**Não testado:** botão Atualizar e botão Cancelar durante o download; geração completa do zero; computador que nunca teve o projeto (as ferramentas de compilação vieram da pasta portátil desta máquina).
+**Não testado:** geração completa do zero; computador que nunca teve o projeto (as ferramentas de compilação vieram da pasta portátil desta máquina).
 
 ## Pendências para o lançamento público
 1. Decidir sobre a autorização da obra original. Hoje não há.
@@ -79,3 +79,17 @@ O pacote local com traduções não mostra Remover, porque o launcher não conse
 3. Instalar num computador limpo, usando `winget`.
 4. Gerar o remaster completo do zero e cronometrar. Os 35 e 15 min mostrados são estimativas.
 5. Testar com pessoas: controle físico, som e história completa.
+
+## Complemento: botões Atualizar e Cancelar (v0.0.9)
+Testados pela janela, com um pacote no formato antigo (12 cartas) e uma amostra de 40 imagens.
+
+| Teste | Resultado |
+|---|---|
+| Cancelar no download de uma instalação nova | nenhum arquivo parcial, nenhum processo sobrando |
+| Atualizar e cancelar no download | o mesmo; pacote intacto |
+| Atualizar e cancelar durante a geração | o mesmo; pacote intacto |
+| Atualizar até o fim | 2 min 28 s, com as ferramentas já baixadas; cartas idênticas às do pacote atual |
+| Atualizar sem rede | **falhava sem avisar**; corrigido, o motivo aparece na tela |
+| Tamanho antes de atualizar | **não aparecia**; corrigido |
+
+Os saves ficaram intactos em todos os casos.

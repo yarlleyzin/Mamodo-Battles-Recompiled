@@ -18,8 +18,8 @@ using System.Windows.Threading;
 
 [assembly: System.Reflection.AssemblyTitle("Mamodo Battles Recompiled Launcher")]
 [assembly: System.Reflection.AssemblyProduct("Mamodo Battles Recompiled")]
-[assembly: System.Reflection.AssemblyVersion("0.0.8.0")]
-[assembly: System.Reflection.AssemblyFileVersion("0.0.8.0")]
+[assembly: System.Reflection.AssemblyVersion("0.0.9.0")]
+[assembly: System.Reflection.AssemblyFileVersion("0.0.9.0")]
 
 namespace Mamodo {
 
@@ -366,7 +366,7 @@ class Launcher : Window {
             }
             if (name != "resources") Button(Text.Of("back"), 70, 590, 250, 50, 24, Back);
         }
-        var ver = Label("v0.0.8", 16, Br(Cream, .8)); At(page, ver, 1170, 684);
+        var ver = Label("v0.0.9", 16, Br(Cream, .8)); At(page, ver, 1170, 684);
         var close = new Border { Width = 44, Height = 32, Background = Br(Ink, .7), BorderBrush = Br(Cream, .6), BorderThickness = new Thickness(2), Cursor = Cursors.Hand,
             Child = new TextBlock { Text = "×", FontSize = 20, Foreground = Br(Cream), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
         close.MouseLeftButtonUp += (o, e) => Close(); At(page, close, 1218, 14);   // so mouse
@@ -400,7 +400,8 @@ class Launcher : Window {
             OnProgress(); return;
         }
         if (res.Installed) {
-            Hint(96, 330, 670, Text.Of("r.p." + res.Target) + (res.Removable ? "" : " " + Text.Of("r.local")), 16);
+            Hint(96, 330, 670, res.Error != null ? res.Error : Text.Of("r.p." + res.Target) + (res.Removable ? "" : " " + Text.Of("r.local")), 16);
+            if (res.Outdated) Line(3, Text.Of("r.download"), Gb(res.ToDownload()));   // o tamanho aparece antes de autorizar
             Line(0, Text.Of("r.installed") + ": " + packName, Gb(res.PackSize()));
             long temp = res.TempSize();
             Line(1, Text.Of("r.temp"), Gb(temp));
