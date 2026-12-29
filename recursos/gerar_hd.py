@@ -123,6 +123,13 @@ def grava(a):   # uma textura em alta -> DDS BC7 com mipmaps
     dll = ctypes.CDLL(os.path.join(AQUI, "bc7.dll"))
     dll.dds.argtypes = [ctypes.c_void_p] + [ctypes.c_int] * 3 + [ctypes.c_wchar_p]
     dll.dds(v.ctypes.data, largo, alto, max(1, min(largo, alto).bit_length() - 2), destino + ".tmp")
+    if carta:   # 1536 ja cobre a resolucao interna de 4K: guarda do segundo nivel em diante (sem recodificar)
+        d = open(destino + ".tmp", "rb").read()
+        h = bytearray(d[:148])
+        struct.pack_into("<II", h, 12, 1536, 1536)
+        struct.pack_into("<I", h, 20, 1536 * 1536)
+        struct.pack_into("<I", h, 28, struct.unpack_from("<I", d, 28)[0] - 1)
+        open(destino + ".tmp", "wb").write(bytes(h) + d[148 + 3072 * 3072:])
     os.replace(destino + ".tmp", destino)
 
 
