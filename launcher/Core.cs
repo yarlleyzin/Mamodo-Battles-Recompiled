@@ -56,7 +56,9 @@ public class Game {
     public Game(string root) { Root = root; }
     string P(string rel) { return Path.Combine(Root, rel); }
     public string BuildDir { get { return P(@"builds\v0.0.4"); } }
-    public bool HasTextures { get { return File.Exists(P(@"remaster\pacote\hd\instalado.json")); } }
+    public bool HasTextures(Settings s) {
+        return File.Exists(P(@"remaster\pacote\hd\instalado.json")) && (s.Profile != "4k" || File.Exists(P(@"remaster\pacote\ultimate\instalado.json")));
+    }
     public bool HasIcons(string b) { return b == "ps2" || Directory.Exists(P(@"remaster\pacote\" + b)); }
 
     // as traducoes nao sao distribuidas: sem elas o jogo roda em japones (o launcher continua no idioma escolhido)
@@ -71,7 +73,7 @@ public class Game {
             @"builds\v0.0.4\SDL2.dll", @"tools\ps2-native-recomp\games\gash2\disc.iso" };
         if (s.Aspect == "16x9") need.Add(@"localizacao\largo.patches");
         var miss = need.Where(n => !File.Exists(P(n))).ToList();
-        if (s.Profile != "original" && !HasTextures) miss.Add(@"remaster\pacote\hd\instalado.json");
+        if (s.Profile != "original" && !HasTextures(s)) miss.Add(@"remaster\pacote\" + Resources.PackOf(s.Profile) + @"\instalado.json");
         return miss;
     }
 
@@ -118,8 +120,11 @@ public class Game {
             e["PS2_TEX_PACK"] = pack + "hd";
             e["PS2_GS_QUALITY"] = "aniso=16,trilinear=2" + (s.Profile == "4k" ? ",output=7" : "");
         }
-        if (s.Buttons != "ps2" && HasIcons(s.Buttons))
-            e[s.Profile == "original" ? "PS2_TEX_PACK" : "PS2_TEX_PACK_TOP"] = pack + s.Buttons;
+        var top = new List<string>();   // os primeiros valem mais
+        if (s.Buttons != "ps2" && HasIcons(s.Buttons)) top.Add(pack + s.Buttons);
+        if (s.Profile == "4k") top.Add(pack + "ultimate");
+        if (s.Profile == "original") { if (top.Count > 0) e["PS2_TEX_PACK"] = top[0]; }
+        else if (top.Count > 0) e["PS2_TEX_PACK_TOP"] = string.Join(";", top.ToArray());
         e["PS2_SCALE"] = Scale(s);
         if (s.VSync != "auto") e["PS2_PRESENT_MODE"] = s.VSync == "on" ? "fifo" : "immediate";
         return psi;
@@ -185,8 +190,8 @@ public static class Text {
         A("v.botoes.ps2", "PS2 clássico", "Classic PS2", "PS2クラシック");
 
         A("h.perfil.original", "Texturas do PS2, sem alterações.", "PS2 textures, unchanged.", "PS2のテクスチャそのまま。");
-        A("h.perfil.hd", "Texturas em alta resolução.", "High resolution textures.", "高解像度テクスチャ。");
-        A("h.perfil.4k", "Texturas em alta e imagem interna em 4K.", "High resolution textures and 4K internal image.", "高解像度テクスチャと内部4K描画。");
+        A("h.perfil.hd", "Texturas em alta e cartas em 1536×1536.", "High resolution textures, 1536×1536 cards.", "高解像度テクスチャ、カード1536×1536。");
+        A("h.perfil.4k", "Qualidade máxima: cartas em 3072×3072 e imagem interna em 4K.", "Highest quality: 3072×3072 cards and 4K internal image.", "最高画質：カード3072×3072、内部4K描画。");
         A("h.resolucao", "Automática: 1920×1344, ou 3840×2688 no Ultimate 4K.", "Automatic: 1920×1344, or 3840×2688 on Ultimate 4K.", "自動：1920×1344、4Kでは3840×2688。");
         A("h.tela", "F11 alterna durante o jogo.", "F11 toggles it in game.", "ゲーム中はF11で切替。");
         A("h.proporcao", "16:9 usa a adaptação do projeto. 4:3 é o formato do PS2.", "16:9 uses the project's adaptation. 4:3 is the PS2 format.", "16:9は本作の対応版、4:3はPS2の比率。");
@@ -227,15 +232,21 @@ public static class Text {
         A("r.free", "Espaço livre no computador", "Free space on this computer", "空き容量");
         A("r.time", "Tempo estimado (RTX 4050)", "Estimated time (RTX 4050)", "所要時間の目安（RTX 4050）");
         A("r.minutes", "cerca de {0} min + download", "about {0} min + download", "約{0}分＋ダウンロード");
-        A("r.note", "As texturas saem da sua cópia do jogo (textos originais, sem traduções). HD e 4K usam o mesmo pacote; para 4K com texturas originais escolha Original e resolução 3840×2688. O modelo AnimeSharp é de uso não comercial (CC BY-NC-SA 4.0).",
-            "Textures are made from your copy of the game (original text, no translations). HD and 4K share one pack; for 4K with original textures pick Original and 3840×2688. The AnimeSharp model is non-commercial (CC BY-NC-SA 4.0).",
-            "テクスチャはご自身のゲームから生成します（原文のまま）。HDと4Kは同じパックです。元のテクスチャで4Kにするには「オリジナル」と3840×2688を選んでください。AnimeSharpは非営利限定（CC BY-NC-SA 4.0）。");
+        A("r.note", "As texturas saem da sua cópia do jogo, sem traduções. Para imagem em 4K com texturas originais: Original e resolução 3840×2688. O modelo AnimeSharp é de uso não comercial (CC BY-NC-SA 4.0).",
+            "Textures come from your own copy of the game, untranslated. For a 4K image with the original textures: Original and 3840×2688. The AnimeSharp model is for non-commercial use (CC BY-NC-SA 4.0).",
+            "テクスチャはご自身のコピーから生成されます（翻訳なし）。元のテクスチャのまま4K表示するには「オリジナル」と3840×2688を選択。AnimeSharpモデルは非商用（CC BY-NC-SA 4.0）です。");
+        A("r.p.hd", "Texturas em alta para o jogo todo; cartas em 1536×1536.", "High resolution textures for the whole game; 1536×1536 cards.", "ゲーム全体の高解像度テクスチャ、カードは1536×1536。");
+        A("r.p.ultimate", "Tudo do Remastered HD, com as cartas em 3072×3072.", "Everything in Remastered HD, with 3072×3072 cards.", "リマスターHDの全内容に、3072×3072のカードを追加。");
+        A("r.pack", "Pacote", "Pack", "パック");
+        A("r.update", "Atualizar", "Update", "更新");
+        A("r.local", "Pacote completo feito neste computador, com traduções. O launcher não consegue refazê-lo, então não o remove.", "Full pack made on this computer, with translations. The launcher cannot rebuild it, so it does not remove it.", "このPCで作成した翻訳入りの完全パックです。ランチャーでは再作成できないため、削除しません。");
+        A("r.left", "faltam {0}", "{0} left", "残り{0}");
         A("r.go", "Baixar e preparar", "Download and prepare", "ダウンロードして準備");
         A("r.resume", "Retomar", "Resume", "再開");
         A("r.cancel", "Cancelar", "Cancel", "キャンセル");
         A("r.pause", "Pausar", "Pause", "一時停止");
-        A("r.installed", "Texturas em alta instaladas", "High resolution textures installed", "高解像度テクスチャ導入済み");
-        A("r.remove", "Remover texturas", "Remove textures", "テクスチャを削除");
+        A("r.installed", "Pacote instalado", "Pack installed", "パック導入済み");
+        A("r.remove", "Remover", "Remove", "削除");
         A("r.confirm", "Confirmar remoção", "Confirm removal", "削除を確定");
         A("r.clean", "Limpar temporários", "Delete temporary files", "一時ファイルを削除");
         A("r.temp", "Arquivos temporários e cache", "Temporary files and cache", "一時ファイルとキャッシュ");

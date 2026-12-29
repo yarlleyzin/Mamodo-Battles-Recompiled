@@ -18,8 +18,8 @@ using System.Windows.Threading;
 
 [assembly: System.Reflection.AssemblyTitle("Mamodo Battles Recompiled Launcher")]
 [assembly: System.Reflection.AssemblyProduct("Mamodo Battles Recompiled")]
-[assembly: System.Reflection.AssemblyVersion("0.0.7.0")]
-[assembly: System.Reflection.AssemblyFileVersion("0.0.7.0")]
+[assembly: System.Reflection.AssemblyVersion("0.0.8.0")]
+[assembly: System.Reflection.AssemblyFileVersion("0.0.8.0")]
 
 namespace Mamodo {
 
@@ -296,7 +296,7 @@ class Launcher : Window {
             cfg.Set(key, all[(i + d + all.Length) % all.Length]);
             Text.Lang = cfg.Lang; notice = cfg.Save() ? null : Text.Of("nosave");
             int keep = index; Show(screen); index = keep; Mark();
-            if (key == "perfil" && cfg.Profile != "original" && !res.Installed) Show("resources");
+            if (key == "perfil" && cfg.Profile != "original" && !game.HasTextures(cfg)) Show("resources");
         };
         for (int d = -1; d <= 1; d += 2) {
             var arrow = new Canvas { Width = 40, Height = 40, Background = Brushes.Transparent };
@@ -366,7 +366,7 @@ class Launcher : Window {
             }
             if (name != "resources") Button(Text.Of("back"), 70, 590, 250, 50, 24, Back);
         }
-        var ver = Label("v0.0.7", 16, Br(Cream, .8)); At(page, ver, 1170, 684);
+        var ver = Label("v0.0.8", 16, Br(Cream, .8)); At(page, ver, 1170, 684);
         var close = new Border { Width = 44, Height = 32, Background = Br(Ink, .7), BorderBrush = Br(Cream, .6), BorderThickness = new Thickness(2), Cursor = Cursors.Hand,
             Child = new TextBlock { Text = "×", FontSize = 20, Foreground = Br(Cream), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
         close.MouseLeftButtonUp += (o, e) => Close(); At(page, close, 1218, 14);   // so mouse
@@ -388,8 +388,11 @@ class Launcher : Window {
     void ResourcesPage() {
         At(page, Shape(Poly(24, 0, 750, 0, 726, 420, 0, 420), Br(Ink, .84), Br(Gold), 3), 60, 146);
         barFill = null; barText = null;
+        if (!res.Busy) res.Target = Mamodo.Resources.PackOf(cfg.Profile);
+        string packName = Text.Of("v.perfil." + (res.Target == "hd" ? "hd" : "4k"));
         if (res.Busy) {
-            barText = Label("", 22, Br(Cream)); At(page, barText, 96, 250);
+            At(page, Label(packName, 26, Br(Gold)), 96, 176); Hint(96, 214, 670, Text.Of("r.p." + res.Target), 16);
+            barText = Label("", 20, Br(Cream)); At(page, barText, 96, 262);
             At(page, new Rectangle { Width = 680, Height = 34, Fill = Br(Ink), Stroke = Br(Cream), StrokeThickness = 3 }, 96, 300);
             barFill = new Rectangle { Height = 24, Width = 0, Fill = new LinearGradientBrush(Gold, Orange, 0) }; At(page, barFill, 101, 305);
             Button(Text.Of("r.pause"), 70, 590, 270, 50, 24, () => { res.Stop(false); Show("resources"); });
@@ -397,11 +400,13 @@ class Launcher : Window {
             OnProgress(); return;
         }
         if (res.Installed) {
-            Line(0, Text.Of("r.installed"), Gb(res.PackSize()));
+            Hint(96, 330, 670, Text.Of("r.p." + res.Target) + (res.Removable ? "" : " " + Text.Of("r.local")), 16);
+            Line(0, Text.Of("r.installed") + ": " + packName, Gb(res.PackSize()));
             long temp = res.TempSize();
             Line(1, Text.Of("r.temp"), Gb(temp));
             Line(2, Text.Of("r.free"), Gb(res.Free()));
             double x = 70;
+            if (res.Outdated) { Button(Text.Of("r.update"), x, 530, 300, 50, 21, () => { res.Start(); progress.Start(); Show("resources"); }, true); }
             if (temp > 0) { Button(Text.Of("r.clean"), x, 590, 300, 50, 21, () => { res.CleanTemp(); Show("resources"); }); x += 320; }
             if (res.Removable) { Button(Text.Of(confirmRemove ? "r.confirm" : "r.remove"), x, 590, 290, 50, 21, () => {
                 if (confirmRemove) res.Remove();
@@ -413,8 +418,13 @@ class Launcher : Window {
         sizes.TryGetValue("pacote_compactado", out packed); sizes.TryGetValue("pacote_gravado", out raw); sizes.TryGetValue("temporarios", out temps);
         sizes.TryGetValue("ambiente", out env); sizes.TryGetValue("minutos", out minutes);
         if (File.Exists(System.IO.Path.Combine(game.Root, @"recursos\venv\pronto.ok"))) env = 0;   // ja instalado nao ocupa de novo
+        if (res.Target == "ultimate") {   // instalacao incremental: com o HD pronto so faltam as cartas
+            long p2, r2, t2, m2; sizes.TryGetValue("ultimate_compactado", out p2); sizes.TryGetValue("ultimate_gravado", out r2);
+            sizes.TryGetValue("ultimate_temporarios", out t2); sizes.TryGetValue("ultimate_minutos", out m2);
+            if (res.HdInstalled) { packed = p2; raw = r2; temps = t2; minutes = m2; } else { packed += p2; raw += r2; }
+        }
         long need = down + env + temps + raw;
-        Line(0, Text.Of("r.quality"), Text.Of("v.perfil." + (cfg.Profile == "original" ? "hd" : cfg.Profile)));
+        Line(0, Text.Of("r.pack"), packName);
         Line(1, Text.Of("r.download"), Gb(down));
         Line(2, Text.Of("r.need"), Gb(need));
         Line(3, Text.Of("r.after"), Gb(packed));
@@ -422,10 +432,10 @@ class Launcher : Window {
         Line(5, Text.Of("r.time"), string.Format(Text.Of("r.minutes"), minutes));
         string why = !res.Available ? "r.kit" : !File.Exists(System.IO.Path.Combine(game.Root, @"tools\ps2-native-recomp\games\gash2\disc.iso")) ? "r.base"
             : !Mamodo.Resources.HasNvidia ? "r.gpu" : free >= 0 && free < need ? "r.space" : null;
-        Hint(96, 404, 670, res.Error != null ? res.Error : why != null ? Text.Of(why) : Text.Of("r.note"), 15);
+        Hint(96, 404, 670, res.Error != null ? res.Error : why != null ? Text.Of(why) : Text.Of("r.p." + res.Target) + " " + Text.Of("r.note"), 15);
         if (why == null) Button(Text.Of(res.Started ? "r.resume" : "r.go"), 70, 590, 340, 50, 23, () => { res.Start(); progress.Start(); Show("resources"); }, true);
         Button(Text.Of("r.cancel"), why == null ? 440 : 70, 590, 250, 50, 24, () => {
-            if (!res.Installed) { cfg.Set("perfil", "original"); cfg.Save(); }
+            if (!res.Installed) { cfg.Set("perfil", res.HdInstalled ? "hd" : "original"); cfg.Save(); }
             Show("home"); });
     }
     void OnProgress() {
@@ -433,6 +443,12 @@ class Launcher : Window {
         if (screen != "resources" || barText == null) return;
         double f = res.Total > 0 ? Math.Min(1.0, res.Done / (double)res.Total) : 0;
         barText.Text = Text.Of("s." + res.Stage) + (res.Total > 0 ? "   " + (f * 100).ToString("0") + "%" : "…");
+        double rate = res.Rate();   // velocidade e tempo restante so quando dao para medir
+        if (rate > 0 && res.Total > 0) {
+            var left = TimeSpan.FromSeconds((res.Total - res.Done) / rate);
+            barText.Text += "   " + (res.Stage == "baixar" ? (rate / (1 << 20)).ToString("0.0") + " MB/s   " : "")
+                + string.Format(Text.Of("r.left"), left.TotalMinutes >= 1 ? Math.Ceiling(left.TotalMinutes) + " min" : Math.Ceiling(left.TotalSeconds) + " s");
+        }
         barFill.Width = 670 * f;
     }
 
@@ -448,7 +464,7 @@ class Launcher : Window {
         string h = key == "perfil" ? "h.perfil." + cfg.Profile : "h." + key;
         string text = Text.Of(h);
         if (key == "idioma" && game.GameLang(cfg) != cfg.Lang) text = Text.Of("h.notrans");
-        if (key == "perfil" && cfg.Profile != "original" && !game.HasTextures) text = Text.Of("notex");
+        if (key == "perfil" && cfg.Profile != "original" && !game.HasTextures(cfg)) text = Text.Of("notex");
         help = Label(text, 18, Br(Cream), Body, false); help.Width = 680; help.TextWrapping = TextWrapping.Wrap;
         At(page, help, 90, screen == "settings" ? 522 : screen == "language" ? 236 : 226);
     }
@@ -466,7 +482,7 @@ class Launcher : Window {
         homeIndex = 0;
         if (child != null || checking || game.Running()) { if (!checking) Warn(Text.Of("already")); return; }
         if (res.Busy) { Warn(Text.Of("r.busy")); return; }
-        if (cfg.Profile != "original" && !res.Installed) { Show("resources"); return; }
+        if (cfg.Profile != "original" && !game.HasTextures(cfg)) { Show("resources"); return; }
         var miss = game.Missing(cfg);
         if (miss.Count > 0) { Warn(Text.Of("missing") + "\n\n" + string.Join("\n", miss.ToArray())); return; }
         checking = true; Warn(Text.Of("checking"));
@@ -549,6 +565,12 @@ class Launcher : Window {
                 var bmp = new RenderTargetBitmap((int)W, (int)H, 96, 96, PixelFormats.Pbgra32); bmp.Render(root);
                 var png = new PngBitmapEncoder(); png.Frames.Add(BitmapFrame.Create(bmp));
                 using (var f = File.Create(System.IO.Path.Combine(dir, lang + "_" + s + ".png"))) png.Save(f);
+                if (s == "home" && lang == "en") {   // arte do README: a mesma tela sem o menu
+                    foreach (var it in items) it.View.Visibility = Visibility.Hidden;
+                    root.UpdateLayout(); bmp = new RenderTargetBitmap((int)W, (int)H, 96, 96, PixelFormats.Pbgra32); bmp.Render(root);
+                    png = new PngBitmapEncoder(); png.Frames.Add(BitmapFrame.Create(bmp));
+                    using (var f = File.Create(System.IO.Path.Combine(dir, "banner.png"))) png.Save(f);
+                }
             }
         }
     }
@@ -575,7 +597,7 @@ static class Program {
         }
         report = Arg(args, "--prepare");
         if (report != null) {   // o mesmo que o botao "Baixar e preparar", sem janela; --pause-after S para pausar apos S segundos
-            var res = new Resources(root); int pause = int.Parse(Arg(args, "--pause-after") ?? "0"); var clock = Stopwatch.StartNew(); string last = "";
+            var res = new Resources(root) { Target = Mamodo.Resources.PackOf(cfg.Profile) }; int pause = int.Parse(Arg(args, "--pause-after") ?? "0"); var clock = Stopwatch.StartNew(); string last = "";
             res.Start();
             while (res.Busy) {
                 Thread.Sleep(1000);

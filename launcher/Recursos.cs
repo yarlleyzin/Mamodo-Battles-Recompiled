@@ -22,11 +22,22 @@ public class Resources {
     public Resources(string root) { Root = root; }
 
     string P(string rel) { return Path.Combine(Root, rel); }
-    public string Pack { get { return P(@"remaster\pacote\hd"); } }
-    string Stamp { get { return Path.Combine(Pack, "instalado.json"); } }
-    public bool Installed { get { return File.Exists(Stamp); } }
+    // dois pacotes: "hd" (cartas em 1536) e "ultimate" (so a camada de 3072 das cartas; o resto e lido do hd, sem repetir nada)
+    public string Target = "hd";
+    public static string PackOf(string profile) { return profile == "4k" ? "ultimate" : "hd"; }
+    public string Pack { get { return P(@"remaster\pacote\" + Target); } }
+    static string Stamp(string pack) { return Path.Combine(pack, "instalado.json"); }
+    bool Has(string t) { return File.Exists(Stamp(P(@"remaster\pacote\" + t))); }
+    public bool Installed { get { return Has(Target) && Has("hd"); } }
+    public bool HdInstalled { get { return Has("hd"); } }
+    string Note { get { try { return Has(Target) ? File.ReadAllText(Stamp(Pack)) : ""; } catch (IOException) { return ""; } } }
     // so um pacote gerado por aqui pode ser apagado por aqui (ele pode ser refeito)
-    public bool Removable { get { try { return Installed && File.ReadAllText(Stamp).Contains("gerado localmente"); } catch (IOException) { return false; } } }
+    public bool Removable { get { return Installed && Note.Contains("gerado localmente"); } }
+    public bool Outdated { get {
+        long now; Sizes().TryGetValue("versao", out now);
+        var m = System.Text.RegularExpressions.Regex.Match(Note, "\"versao\": *(\\d+)");
+        return Removable && (m.Success ? long.Parse(m.Groups[1].Value) : 0) < now;
+    } }
     public bool Available { get { return File.Exists(P(@"recursos\manifesto.tsv")) && File.Exists(P(@"recursos\gerar_hd.py")) && File.Exists(P(@"recursos\bc7.dll")); } }
     public static bool HasNvidia { get { return File.Exists(Path.Combine(Environment.SystemDirectory, "nvcuda.dll")); } }
     public bool Started { get { return Directory.Exists(P(@"recursos\cache")) || Directory.Exists(P(@"recursos\orig")); } }
@@ -36,6 +47,8 @@ public class Resources {
         if (!File.Exists(P(@"recursos\manifesto.tsv"))) return l;
         foreach (var line in File.ReadAllLines(P(@"recursos\manifesto.tsv"))) {
             var c = line.Split('\t');
+            // com o HD pronto, o Ultimate so usa o modelo das cartas
+            if (c.Length == 4 && HdInstalled && Target == "ultimate" && c[0].StartsWith("modelos/") && !c[0].Contains("anime_6B")) continue;
             if (c.Length == 4) l.Add(new Item3 { Name = c[0], Size = long.Parse(c[1]), Sha = c[2], Url = c[3] });
         }
         return l;
@@ -68,7 +81,24 @@ public class Resources {
         foreach (var d in TempDirs) if (Directory.Exists(d)) Directory.Delete(d, true);
         if (File.Exists(P(@"recursos\lista.pkl"))) File.Delete(P(@"recursos\lista.pkl"));
     }
-    public void Remove() { if (!Busy && Removable) { Directory.Delete(Pack, true); } }
+    // o Ultimate depende do HD: remover o HD leva a camada extra junto. Saves e preferencias ficam em outra pasta.
+    public void Remove() {
+        if (Busy || !Removable) return;
+        string extra = P(@"remaster\pacote\ultimate");
+        if (Target == "hd" && Directory.Exists(extra)) Directory.Delete(extra, true);
+        Directory.Delete(Pack, true);
+    }
+    // ritmo da etapa atual (unidades por segundo nos ultimos ~10 s); 0 = ainda nao da para medir
+    readonly Queue<KeyValuePair<DateTime, long>> marks = new Queue<KeyValuePair<DateTime, long>>(); string markStage;
+    public double Rate() {
+        var now = DateTime.UtcNow;
+        if (markStage != Stage) { marks.Clear(); markStage = Stage; }
+        marks.Enqueue(new KeyValuePair<DateTime, long>(now, Done));
+        double span = Stage == "baixar" ? 10 : 90;
+        while (marks.Count > 2 && (now - marks.Peek().Key).TotalSeconds > span) marks.Dequeue();
+        var first = marks.Peek(); double s = (now - first.Key).TotalSeconds;
+        return s < 3 || Done <= first.Value ? 0 : (Done - first.Value) / s;
+    }
 
     public void Start() {
         if (Busy) return;
@@ -188,7 +218,7 @@ public class Resources {
 
     void Generate() {
         Stage = "extrair"; Done = 0; Total = 0;
-        Run(P(@"recursos\venv\Scripts\python.exe"), "-u " + Q(P(@"recursos\gerar_hd.py")), line => {
+        Run(P(@"recursos\venv\Scripts\python.exe"), "-u " + Q(P(@"recursos\gerar_hd.py")) + " --pacote " + Target, line => {
             var c = line.Split(' '); long a, b;
             if (c.Length == 4 && c[0] == "@@" && long.TryParse(c[2], out a) && long.TryParse(c[3], out b)) { Stage = c[1]; Done = a; Total = b; }
         });

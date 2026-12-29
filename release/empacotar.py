@@ -3,15 +3,15 @@ import glob, hashlib, io, os, subprocess, sys, zipfile
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(RAIZ)
-SAIDA = "dist/MamodoBattlesRecompiled-v0.0.7-kit.zip"
+SAIDA = "dist/MamodoBattlesRecompiled-v0.0.8-kit.zip"
 itens = {  # nome no zip: arquivo
     "Mamodo Battles Recompiled.exe": "Mamodo Battles Recompiled.exe",
-    "README.md": "README.md", "LICENÇAS.md": "LICENÇAS.md", "CHANGELOG.md": "CHANGELOG.md", "preparar.ps1": "release/preparar.ps1",
+    "README.md": "README.md", "README.pt-BR.md": "README.pt-BR.md", "LICENÇAS.md": "LICENÇAS.md", "CHANGELOG.md": "CHANGELOG.md", "preparar.ps1": "release/preparar.ps1",
     "LICENSE-GPL-3.0.txt": "tools/ps2-native-recomp/LICENSE", "LICENSE-MIT.txt": "tools/ps2-native-recomp/LICENSE-MIT.txt",
     "localizacao/largo.patches": "localizacao/largo.patches",
 }
 for padrao in ("launcher/*.cs", "launcher/*.ps1", "launcher/app.manifest", "launcher/icone.ico", "mods/*.pnach",
-               "recursos/*.py", "recursos/bc7.c", "recursos/bc7.dll", "recursos/*.tsv"):
+               "recursos/*.py", "recursos/bc7.c", "recursos/bc7.dll", "recursos/*.tsv", "docs/images/*.jpg"):
     for f in glob.glob(padrao):
         itens[f.replace("\\", "/")] = f
 patch = subprocess.run(["git", "-C", "tools/ps2-native-recomp", "diff", "--binary"], capture_output=True, check=True).stdout
@@ -28,12 +28,12 @@ ruins = []
 with zipfile.ZipFile(SAIDA) as z:
     for i in z.infolist():
         dados = z.read(i)
-        if i.filename.lower().endswith(PROIBIDO) or "slps" in i.filename.lower() or "ps2run" in i.filename.lower():
+        if i.filename.lower().endswith(PROIBIDO) and not i.filename.startswith("docs/images/launcher-") and i.filename != "docs/images/banner.jpg" or "slps" in i.filename.lower() or "ps2run" in i.filename.lower():
             ruins.append((i.filename, "tipo proibido"))
         if i.file_size > 1 << 20:
             ruins.append((i.filename, "maior que 1 MB"))
         for marca in (os.environ.get("USERNAME", "\0"),):
-            if marca.encode().lower() in dados.lower():
+            if marca.encode().lower() in dados.lower().replace(b"github.com/yarlleyzin", b""):   # o endereco do repositorio e publico
                 ruins.append((i.filename, "nome de usuario"))
     n = len(z.infolist())
 print(SAIDA, n, "arquivos", os.path.getsize(SAIDA), "bytes SHA-256", hashlib.sha256(open(SAIDA, "rb").read()).hexdigest()[:16])

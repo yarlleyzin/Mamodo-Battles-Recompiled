@@ -2,9 +2,16 @@
 *
 !/.gitignore
 !/README.md
+!/README.pt-BR.md
+!/docs/
+!/docs/images/
+!/docs/images/*.jpg
 !/CHANGELOG.md
+!/LICENSE-GPL-3.0.txt
+!/LICENSE-MIT.txt
 !/LICENÇAS.md
 !/AUDITORIA_v0.0.6.md
+!/AUDITORIA_v0.0.8.md
 !/launcher/
 !/launcher/*.cs
 !/launcher/*.ps1

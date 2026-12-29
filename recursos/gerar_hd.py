@@ -62,6 +62,27 @@ def arquivos(iso):
 _iso = None
 
 
+VERSAO = 8
+N0 = 3072 * 3072   # bytes do nivel 3072 de uma carta em BC7
+
+
+def separa(d, hd, ultimate):   # carta em 3072 -> niveis de 1536 em diante no HD; so o nivel 3072 no Ultimate. Nada e recodificado
+    def escreve(destino, h, dados):
+        os.makedirs(os.path.dirname(destino), exist_ok=True)
+        open(destino + ".tmp", "wb").write(bytes(h) + dados)
+        os.replace(destino + ".tmp", destino)
+    if ultimate:
+        h = bytearray(d[:148])
+        struct.pack_into("<I", h, 28, 1)
+        escreve(ultimate, h, d[148:148 + N0])
+    if hd:
+        h = bytearray(d[:148])
+        struct.pack_into("<II", h, 12, 1536, 1536)
+        struct.pack_into("<I", h, 20, 1536 * 1536)
+        struct.pack_into("<I", h, 28, struct.unpack_from("<I", d, 28)[0] - 1)
+        escreve(hd, h, d[148 + N0:])
+
+
 def um(a):   # um pacote do disco -> texturas (grava a imagem original uma vez)
     global _iso
     iso, ini, tam = a
@@ -111,7 +132,7 @@ def miniatura(h, carta):   # o conteudo vem da carta em alta, a moldura da minia
 
 
 def grava(a):   # uma textura em alta -> DDS BC7 com mipmaps
-    n, h, pasta, carta, destino, mini = a
+    n, h, pasta, carta, destino, mini, extra = a
     v = miniatura(h, mini) if mini else le("up", h)
     if carta:   # a carta ocupa 1920x2688 de uma textura de 3072x3072
         t = np.zeros((3072, 3072, 4), np.uint8)
@@ -123,14 +144,16 @@ def grava(a):   # uma textura em alta -> DDS BC7 com mipmaps
     dll = ctypes.CDLL(os.path.join(AQUI, "bc7.dll"))
     dll.dds.argtypes = [ctypes.c_void_p] + [ctypes.c_int] * 3 + [ctypes.c_wchar_p]
     dll.dds(v.ctypes.data, largo, alto, max(1, min(largo, alto).bit_length() - 2), destino + ".tmp")
-    if carta:   # 1536 ja cobre a resolucao interna de 4K: guarda do segundo nivel em diante (sem recodificar)
+    if carta:
         d = open(destino + ".tmp", "rb").read()
-        h = bytearray(d[:148])
-        struct.pack_into("<II", h, 12, 1536, 1536)
-        struct.pack_into("<I", h, 20, 1536 * 1536)
-        struct.pack_into("<I", h, 28, struct.unpack_from("<I", d, 28)[0] - 1)
-        open(destino + ".tmp", "wb").write(bytes(h) + d[148 + 3072 * 3072:])
+        os.remove(destino + ".tmp")
+        separa(d, None if os.path.exists(destino) else destino, extra)
+        return
     os.replace(destino + ".tmp", destino)
+
+
+def atualiza(d):   # so remarca pacotes gerados por aqui; um pacote feito a parte continua com a marca dele
+    return "gerado localmente" in open(os.path.join(d, "instalado.json")).read()
 
 
 def main():
@@ -138,7 +161,16 @@ def main():
     ap.add_argument("--iso", default=os.path.join(RAIZ, "tools", "ps2-native-recomp", "games", "gash2", "disc.iso"))
     ap.add_argument("--saida", default=os.path.join(RAIZ, "remaster", "pacote", "hd"))
     ap.add_argument("--limite", type=int, default=int(os.environ.get("MAMODO_LIMITE", 0)), help="so as N primeiras imagens (teste)")
+    ap.add_argument("--pacote", choices=("hd", "ultimate"), default="hd")
     o = ap.parse_args()
+    alta = os.path.join(os.path.dirname(os.path.abspath(o.saida)), "ultimate")
+    extra = lambda n: os.path.join(alta, "cartas", n + ".dds") if o.pacote == "ultimate" else None
+    pronto = os.path.exists(os.path.join(o.saida, "instalado.json"))
+    velhas = os.path.join(o.saida, "cartas")   # pacotes ate a v0.0.7: cartas inteiras em 3072 -> separa sem gerar de novo
+    for f in os.listdir(velhas) if os.path.isdir(velhas) else ():
+        c = os.path.join(velhas, f)
+        if f.endswith(".dds") and os.path.getsize(c) > N0:
+            separa(open(c, "rb").read(), c, extra(f[:-4]))
     for d in ("orig", "up"):
         os.makedirs(os.path.join(AQUI, d), exist_ok=True)
 
@@ -157,6 +189,19 @@ def main():
         imagens.setdefault(e["img"], set()).update(e["onde"])
 
     from classes import classe
+    so_cartas = o.pacote == "ultimate" and pronto   # com o HD pronto, o Ultimate so precisa das cartas
+    ecarta = lambda e: any(m.startswith("game/card") for m, _, _ in e["onde"])
+
+    def destino_de(n, e):
+        m = min(x[0] for x in e["onde"])
+        pasta = "cartas" if ecarta(e) else m.split("/")[0] + "_" + m.split("/")[1].replace("_ps2.txd", "")
+        return pasta, os.path.join(o.saida, pasta, n + ".dds")
+    # instalacao incremental: so entra na placa de video o que ainda nao esta no pacote
+    faltam = {n: e for n, e in inv.items() if (extra(n) and ecarta(e) and not os.path.exists(extra(n))) or not (so_cartas or os.path.exists(destino_de(n, e)[1]))}
+    precisa = {e["img"] for e in faltam.values()}
+    minis = {t[:4].lower() for e in faltam.values() for m, _, t in e["onde"] if "s_samnail" in m}
+    precisa |= {e["img"] for e in inv.values() for m, _, t in e["onde"] if m.startswith("game/card") and t[:4].lower() in minis}
+    imagens = {h: v for h, v in imagens.items() if h in precisa}
     escolhidas = sorted(imagens)[: o.limite or None]
     if o.limite:   # no teste, leva junto as cartas das miniaturas escolhidas
         porcarta = {t[:4].lower(): e["img"] for e in inv.values() for m, _, t in e["onde"] if m.startswith("game/card")}
@@ -181,15 +226,13 @@ def main():
     for n, e in inv.items():
         if e["img"] not in feitas:
             continue
-        m = min(x[0] for x in e["onde"])
-        carta = m.startswith("game/card")
-        pasta = "cartas" if carta else m.split("/")[0] + "_" + m.split("/")[1].replace("_ps2.txd", "")
-        destino = os.path.join(o.saida, pasta, n + ".dds")
-        if not os.path.exists(destino):
+        carta = ecarta(e)
+        pasta, destino = destino_de(n, e)
+        if not os.path.exists(destino) or carta and extra(n) and not os.path.exists(extra(n)):
             mini = next((cartas.get(t[:4].lower()) for mm, _, t in e["onde"] if "s_samnail" in mm), None)
             if mini and not os.path.exists(os.path.join(AQUI, "up", mini + ".png")):
                 mini = None
-            G.append((n, e["img"], pasta, carta, destino, mini))
+            G.append((n, e["img"], pasta, carta, destino, mini, extra(n) if carta else None))
     total = sum(e["img"] in feitas for e in inv.values())
     with ProcessPoolExecutor(2) as ex:
         for i, _ in enumerate(ex.map(grava, G, chunksize=4)):
@@ -197,9 +240,12 @@ def main():
                 progresso("gravar", total - len(G) + i + 1, total)
 
     progresso("compactar", 0, 1)
-    subprocess.run(["compact", "/c", "/s", "/exe:lzx", "/i", "/q"], cwd=o.saida, stdout=subprocess.DEVNULL, check=False)
+    for d in {o.saida} | ({alta} if o.pacote == "ultimate" else set()):
+        os.makedirs(d, exist_ok=True)
+        subprocess.run(["compact", "/c", "/s", "/exe:lzx", "/i", "/q"], cwd=d, stdout=subprocess.DEVNULL, check=False)
     if not o.limite or os.environ.get("MAMODO_TESTE"):
-        json.dump({"nomes": len(inv), "origem": "gerado localmente"}, open(os.path.join(o.saida, "instalado.json"), "w"))
+        for d in ([] if so_cartas and not atualiza(o.saida) else [o.saida]) + ([alta] if o.pacote == "ultimate" else []):
+            json.dump({"nomes": len(inv), "origem": "gerado localmente", "versao": VERSAO}, open(os.path.join(d, "instalado.json"), "w"))
     progresso("pronto", total, total)
 
 

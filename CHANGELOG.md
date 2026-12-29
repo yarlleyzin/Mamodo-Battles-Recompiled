@@ -1,5 +1,12 @@
 # Mudanças
 
+## 0.0.8 (29/12/2026)
+- Ultimate 4K volta à qualidade máxima: cartas em 3072×3072. O Remastered HD usa 1536×1536.
+- Pacotes sem repetição: o Ultimate guarda só a camada extra das cartas e lê o resto do HD.
+- Launcher: um pacote por perfil, com atualizar e remover separados, velocidade e tempo restante.
+- Gerador incremental: refaz só o que falta no pacote.
+- README em inglês e português.
+
 ## 0.0.7 (28/12/2026)
 - Kit público: a tela passa a desenhar × para confirmar e ○ para voltar, gerado da cópia do usuário (`recursos/botoes.py`); fundos em 16:9 incluídos.
 
