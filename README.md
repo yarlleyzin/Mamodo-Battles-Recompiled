@@ -13,7 +13,7 @@ Se faltar alguma ferramenta, o script mostra o comando `winget` para instalar.
 
 2. Abra `Mamodo Battles Recompiled.exe`. Ele só abre o jogo com a cópia original suportada.
 
-Isto monta o jogo **em japonês com as texturas originais**. Traduções não são distribuídas.
+Isto monta o jogo **em japonês com as texturas originais**. Traduções não são distribuídas. O preparo também gera, da sua cópia, os desenhos com × para confirmar e ○ para voltar (baixa o NumPy, 12 MB, do PyPI).
 
 ## Remaster opcional (Remastered HD e Ultimate 4K)
 Escolha um dos dois no launcher. Uma janela mostra o download, o espaço e o tempo, e só baixa se você mandar. As texturas são geradas no seu computador, da sua cópia. Exige placa NVIDIA e Python 3.12. HD e 4K usam o mesmo pacote.

@@ -55,6 +55,20 @@ Copy-Item (Join-Path (Split-Path $exe) "*.dll") $out
 $elf = Get-ChildItem "$fonte\games\gash2" -Recurse -Filter SLPS_254.79 | Select-Object -First 1
 if (-not $elf) { throw "Executavel do jogo nao encontrado apos a extracao." }
 Copy-Item $elf.FullName $out
+"Desenhando os botoes (X confirma, Circulo volta)..."
+$deps = "$raiz\ferramentas\py"
+if (-not (Test-Path "$deps\numpy")) {
+    # mesma versao e SHA-256 do manifesto do remaster
+    $n = (Get-Content "$raiz\recursos\manifesto.tsv" | Where-Object { $_ -like "pacotes/numpy-*" }) -split "`t"
+    New-Item -ItemType Directory -Force "$raiz\ferramentas" | Out-Null
+    [IO.File]::WriteAllText("$raiz\ferramentas\numpy.txt", "numpy @ $($n[3]) --hash=sha256:$($n[2])")
+    python -m pip install --disable-pip-version-check --no-deps --require-hashes --target $deps -r "$raiz\ferramentas\numpy.txt"
+    if ($LASTEXITCODE) { throw "nao foi possivel baixar o NumPy (precisa do Python 3.12 e de internet)" }
+}
+$env:PYTHONPATH = $deps
+python "$raiz\recursos\botoes.py" --iso "$fonte\games\gash2\disc.iso" --saida "$raiz\localizacao\jp.bin"
+if ($LASTEXITCODE) { throw "nao foi possivel desenhar os botoes" }
+$env:PYTHONPATH = $null
 if (-not (Test-Path "$raiz\recursos\bc7.dll")) { clang -shared -O2 -o "$raiz\recursos\bc7.dll" "$raiz\recursos\bc7.c" }
 if (-not (Test-Path "$raiz\Mamodo Battles Recompiled.exe")) { & powershell -NoProfile -ExecutionPolicy Bypass -File "$raiz\launcher\compilar.ps1" }
 "Pronto. Abra 'Mamodo Battles Recompiled.exe' (sem pacote de traducao o jogo roda em japones)."

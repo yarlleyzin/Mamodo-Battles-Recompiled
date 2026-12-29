@@ -58,7 +58,7 @@ Defeitos que o teste do zero achou, todos corrigidos:
 
 ## Limitações do kit público
 - Jogo só em japonês. As traduções não são distribuídas.
-- **Os desenhos da tela mostram ○ para confirmar, mas quem confirma é o × / A** (mantido como pedido). A correção dos desenhos está no pacote japonês local, que contém arte do jogo.
+- Os desenhos dos botões foram corrigidos na v0.0.7 (abaixo).
 - Miniaturas e texturas em alta apenas das originais; botões DualSense e Xbox não vêm.
 
 ## Licenças
@@ -67,6 +67,12 @@ Proposta para o código próprio (launcher e scripts): **MIT**, ainda não aplic
 ## Pendências para a v1.0.0
 1. Instalar num computador que nunca teve o projeto, usando `winget`.
 2. Gerar o pacote completo do zero e cronometrar.
-3. Resolver os desenhos de confirmar/voltar no kit público sem distribuir arte.
-4. Escolher a licença e decidir sobre autorização da obra antes de tornar público.
-5. Testar controle físico, mouse, som, campanha completa e desempenho em todas as batalhas.
+3. Escolher a licença e decidir sobre autorização da obra antes de tornar público.
+4. Testar controle físico, mouse, som, campanha completa e desempenho em todas as batalhas.
+
+## Complemento v0.0.7: botões no kit público
+- `recursos/botoes.py` gera `localizacao/jp.bin` durante o preparo, da cópia do usuário: 17 imagens com × para confirmar e ○ para voltar, mais os fundos em 16:9. O kit não leva arte do jogo.
+- Conteúdo comparado com o patch local: os 24 itens são idênticos.
+- Instalação do zero com o kit 0.0.7: a tela do cartão de memória mostra × confirmar e ○ cancelar. As outras telas não foram abertas uma a uma.
+- O preparo passou a baixar o NumPy (12 MB, PyPI, SHA-256 conferido).
+- Nos perfis HD e 4K do kit público, as imagens alteradas ficam na resolução original, porque o pacote é gerado das imagens sem alteração.

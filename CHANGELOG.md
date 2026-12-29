@@ -1,5 +1,8 @@
 # Mudanças
 
+## 0.0.7 (28/12/2026)
+- Kit público: a tela passa a desenhar × para confirmar e ○ para voltar, gerado da cópia do usuário (`recursos/botoes.py`); fundos em 16:9 incluídos.
+
 ## 0.0.6 (28/12/2026)
 - Distribuição modular: kit básico, jogo montado localmente, remaster opcional.
 - Gerenciador de recursos no launcher: download com pausa, retomada e SHA-256; geração local das texturas; remoção e limpeza.

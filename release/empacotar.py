@@ -3,7 +3,7 @@ import glob, hashlib, io, os, subprocess, sys, zipfile
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(RAIZ)
-SAIDA = "dist/MamodoBattlesRecompiled-v0.0.6-kit.zip"
+SAIDA = "dist/MamodoBattlesRecompiled-v0.0.7-kit.zip"
 itens = {  # nome no zip: arquivo
     "Mamodo Battles Recompiled.exe": "Mamodo Battles Recompiled.exe",
     "README.md": "README.md", "LICENÇAS.md": "LICENÇAS.md", "CHANGELOG.md": "CHANGELOG.md", "preparar.ps1": "release/preparar.ps1",
