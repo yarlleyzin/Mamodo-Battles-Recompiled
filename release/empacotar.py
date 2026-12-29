@@ -7,7 +7,7 @@ SAIDA = "dist/MamodoBattlesRecompiled-v0.0.9-kit.zip"
 itens = {  # nome no zip: arquivo
     "Mamodo Battles Recompiled.exe": "Mamodo Battles Recompiled.exe",
     "README.md": "README.md", "README.pt-BR.md": "README.pt-BR.md", "LICENÇAS.md": "LICENÇAS.md", "CHANGELOG.md": "CHANGELOG.md", "preparar.ps1": "release/preparar.ps1",
-    "LICENSE-GPL-3.0.txt": "tools/ps2-native-recomp/LICENSE", "LICENSE-MIT.txt": "tools/ps2-native-recomp/LICENSE-MIT.txt",
+    "LICENSE-GPL-3.0.txt": "tools/ps2-native-recomp/LICENSE", "LICENSE": "LICENSE", "LICENSE-MIT-ps2-native-recomp.txt": "tools/ps2-native-recomp/LICENSE-MIT.txt",
     "localizacao/largo.patches": "localizacao/largo.patches",
 }
 for padrao in ("launcher/*.cs", "launcher/*.ps1", "launcher/app.manifest", "launcher/icone.ico", "mods/*.pnach",
@@ -33,7 +33,7 @@ with zipfile.ZipFile(SAIDA) as z:
         if i.file_size > 1 << 20:
             ruins.append((i.filename, "maior que 1 MB"))
         for marca in (os.environ.get("USERNAME", "\0"),):
-            if marca.encode().lower() in dados.lower().replace(b"yarlleyzin/mamodo-battles-recompiled", b""):   # o endereco do repositorio e publico
+            if marca.encode().lower() in dados.lower().replace(b"yarlleyzin/mamodo-battles-recompiled", b"").replace(b"2026 yarlleyzin", b""):   # o endereco do repositorio e publico
                 ruins.append((i.filename, "nome de usuario"))
     n = len(z.infolist())
 print(SAIDA, n, "arquivos", os.path.getsize(SAIDA), "bytes SHA-256", hashlib.sha256(open(SAIDA, "rb").read()).hexdigest()[:16])

@@ -1,5 +1,8 @@
 # Mudanças
 
+## Próxima versão
+- Licença MIT aplicada ao código próprio do projeto.
+
 ## 0.0.9 (29/12/2026)
 - Launcher: antes de atualizar um pacote, mostra quanto vai baixar.
 - Launcher: se a atualização falhar, o motivo aparece na tela (antes voltava sem avisar).

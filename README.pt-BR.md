@@ -4,7 +4,7 @@
   <a href="https://github.com/yarlleyzin/Mamodo-Battles-Recompiled/releases"><img src="https://img.shields.io/badge/vers%C3%A3o-0.0.9_pr%C3%A9--lan%C3%A7amento-ffd628?style=for-the-badge&labelColor=150c2e" alt="Versão 0.0.9 pré-lançamento"></a>
   <a href="https://github.com/yarlleyzin/Mamodo-Battles-Recompiled/releases"><img src="https://img.shields.io/github/downloads/yarlleyzin/Mamodo-Battles-Recompiled/total?style=for-the-badge&labelColor=150c2e&color=3fbf7f&label=downloads" alt="Total de downloads"></a>
   <img src="https://img.shields.io/badge/plataforma-Windows_x64-4a7dff?style=for-the-badge&labelColor=150c2e" alt="Plataforma: Windows x64">
-  <a href="LICEN%C3%87AS.md"><img src="https://img.shields.io/badge/licen%C3%A7a-ver_LICEN%C3%87AS.md-e8233f?style=for-the-badge&labelColor=150c2e" alt="Licenças"></a>
+  <a href="LICEN%C3%87AS.md"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT_%2B_GPL--3.0-e8233f?style=for-the-badge&labelColor=150c2e" alt="Licenças"></a>
 </p>
 
 <p align="center"><a href="README.md">English</a> · <b>Português (Brasil)</b> · <a href="https://github.com/yarlleyzin/Mamodo-Battles-Recompiled/releases">Releases</a> · <a href="CHANGELOG.md">Mudanças</a></p>
@@ -155,7 +155,7 @@ Medido na v0.0.8, no treino, por cerca de 30 segundos, em tela cheia a 1920×108
 - [ ] Remaster completo gerado do zero e cronometrado
 - [ ] Controles físicos, som e história completa testados por pessoas
 - [ ] Desempenho medido em todos os modos
-- [ ] Licença escolhida para o código próprio
+- [x] Licença escolhida para o código próprio
 
 ## Créditos
 
@@ -169,6 +169,6 @@ O logo, o banner e a arte do launcher são originais deste projeto.
 
 ## Licenças e aviso legal
 
-Cada componente mantém a própria licença, listada em [LICENÇAS.md](LICEN%C3%87AS.md). A base e o renderizador são GPL-3.0. O modelo AnimeSharp é só para uso não comercial (CC BY-NC-SA 4.0). A licença do código próprio ainda não foi escolhida.
+Cada componente mantém a própria licença, listada em [LICENÇAS.md](LICEN%C3%87AS.md). A base e o renderizador são GPL-3.0. O modelo AnimeSharp é só para uso não comercial (CC BY-NC-SA 4.0). O código próprio do projeto (launcher, scripts e gerador de texturas) usa a [licença MIT](LICENSE). A MIT não vale para `release/runtime.patch` e `recursos/disc.py`, que vêm da base GPL-3.0, para o logo e as imagens, nem para nada do jogo.
 
 *Konjiki no Gash Bell!!*, *Zatch Bell!*, seus personagens, nomes, músicas e imagens pertencem aos respectivos donos. Este é um projeto de fãs, sem fins comerciais, sem vínculo com eles nem com a Sony, e sem aprovação deles. "PlayStation" é marca da Sony Interactive Entertainment.
