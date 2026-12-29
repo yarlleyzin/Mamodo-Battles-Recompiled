@@ -2,7 +2,7 @@
 
 | Componente | Licença | No kit |
 |---|---|---|
-| Código próprio: `launcher/` (sem o ícone), `mods/`, `localizacao/`, `release/` (sem `runtime.patch`) e `recursos/` (sem `disc.py`) | **MIT** (© 2026 yarlleyzin), em `LICENSE` | código e executável |
+| Código próprio: `launcher/` (sem o ícone), `instalador/`, `mods/`, `localizacao/`, `release/` (sem `runtime.patch`) e `recursos/` (sem `disc.py`) | **MIT** (© 2026 yarlleyzin), em `LICENSE` | código e executável |
 | Logo, ícone e imagens (`docs/images/`, `launcher/icone.ico`) | sem licença de reuso | sim |
 | ps2-native-recomp (base 8e7b63b) e `runtime.patch` | GPL-3.0; partes MIT (© 2026 Samir Nuri e exoteric33), em `LICENSE-MIT-ps2-native-recomp.txt` | só as mudanças; a base é baixada no preparo |
 | Renderizador do PCSX2 | GPL-3.0 | baixado no preparo |

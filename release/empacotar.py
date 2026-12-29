@@ -3,14 +3,14 @@ import glob, hashlib, io, os, subprocess, sys, zipfile
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(RAIZ)
-SAIDA = "dist/MamodoBattlesRecompiled-v0.0.9-kit.zip"
+SAIDA = "dist/MamodoBattlesRecompiled-v0.0.10-kit.zip"
 itens = {  # nome no zip: arquivo
     "Mamodo Battles Recompiled.exe": "Mamodo Battles Recompiled.exe",
     "README.md": "README.md", "README.pt-BR.md": "README.pt-BR.md", "LICENÇAS.md": "LICENÇAS.md", "CHANGELOG.md": "CHANGELOG.md", "preparar.ps1": "release/preparar.ps1",
     "LICENSE-GPL-3.0.txt": "tools/ps2-native-recomp/LICENSE", "LICENSE": "LICENSE", "LICENSE-MIT-ps2-native-recomp.txt": "tools/ps2-native-recomp/LICENSE-MIT.txt",
     "localizacao/largo.patches": "localizacao/largo.patches",
 }
-for padrao in ("launcher/*.cs", "launcher/*.ps1", "launcher/app.manifest", "launcher/icone.ico", "mods/*.pnach",
+for padrao in ("launcher/*.cs", "launcher/*.ps1", "launcher/app.manifest", "launcher/icone.ico", "instalador/*", "mods/*.pnach",
                "recursos/*.py", "recursos/bc7.c", "recursos/bc7.dll", "recursos/*.tsv", "docs/images/*.jpg"):
     for f in glob.glob(padrao):
         itens[f.replace("\\", "/")] = f
@@ -38,4 +38,10 @@ with zipfile.ZipFile(SAIDA) as z:
     n = len(z.infolist())
 print(SAIDA, n, "arquivos", os.path.getsize(SAIDA), "bytes SHA-256", hashlib.sha256(open(SAIDA, "rb").read()).hexdigest()[:16])
 print("problemas:", ruins or "nenhum")
+if not ruins:   # o instalador leva o kit conferido dentro dele
+    exe = "dist/MamodoBattlesRecompiled-v0.0.10-Setup.exe"
+    subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "instalador/compilar.ps1", os.path.abspath(SAIDA), os.path.abspath(exe)], check=True)
+    print(exe, os.path.getsize(exe), "bytes SHA-256", hashlib.sha256(open(exe, "rb").read()).hexdigest())
+    if os.environ.get("USERNAME", "\0").encode().lower() in open(exe, "rb").read().replace(b"\0", b"").lower():
+        ruins.append((exe, "nome de usuario")); print("problemas:", ruins)
 sys.exit(1 if ruins else 0)

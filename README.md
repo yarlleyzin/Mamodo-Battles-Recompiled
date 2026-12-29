@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/images/banner.jpg" alt="Mamodo Battles Recompiled" width="100%"></p>
 
 <p align="center">
-  <a href="https://github.com/yarlleyzin/Mamodo-Battles-Recompiled/releases"><img src="https://img.shields.io/badge/version-0.0.9_pre--release-ffd628?style=for-the-badge&labelColor=150c2e" alt="Version 0.0.9 pre-release"></a>
+  <a href="https://github.com/yarlleyzin/Mamodo-Battles-Recompiled/releases"><img src="https://img.shields.io/badge/version-0.0.10_pre--release-ffd628?style=for-the-badge&labelColor=150c2e" alt="Version 0.0.10 pre-release"></a>
   <a href="https://github.com/yarlleyzin/Mamodo-Battles-Recompiled/releases"><img src="https://img.shields.io/github/downloads/yarlleyzin/Mamodo-Battles-Recompiled/total?style=for-the-badge&labelColor=150c2e&color=3fbf7f&label=downloads" alt="Total downloads"></a>
   <img src="https://img.shields.io/badge/platform-Windows_x64-4a7dff?style=for-the-badge&labelColor=150c2e" alt="Platform: Windows x64">
   <a href="LICEN%C3%87AS.md"><img src="https://img.shields.io/badge/license-MIT_%2B_GPL--3.0-e8233f?style=for-the-badge&labelColor=150c2e" alt="Licenses"></a>
@@ -30,7 +30,7 @@ This project is a **hybrid**, and it is fair to say so: the main processor code 
 | **Optional remaster** | high resolution textures generated on your PC from your copy |
 | **Controls** | × / A confirms and ○ / B goes back, and the screens show it that way |
 | **Two players** | local versus with two controllers |
-| **Lightweight** | the kit is about 0.65 MB; everything heavy is optional |
+| **Lightweight** | the installer is about 0.8 MB; everything heavy is optional |
 
 <p align="center">
   <img src="docs/images/launcher-home.jpg" alt="Launcher home screen" width="49%">
@@ -51,6 +51,19 @@ Other regions, including the Western *Zatch Bell! Mamodo Battles*, are different
 
 ## Quick start
 
+1. Download the **[installer](https://github.com/yarlleyzin/Mamodo-Battles-Recompiled/releases/download/v0.0.10/MamodoBattlesRecompiled-v0.0.10-Setup.exe)** (0.8 MB).
+2. Choose your own disc image of the game and the folder to install to.
+3. If build tools are missing (Git, Python, CMake, Ninja, LLVM-MinGW), tick the box that lets it get them with winget. Windows may ask for permission.
+4. Press **Install**. When it finishes, open the game from the shortcut and press **PLAY**.
+
+The installer has no game files. It checks your copy, downloads the open-source base and builds the game on your PC. If it stops halfway, run it again and it reuses finished work. To remove the game, use Windows Settings → Apps; your saves stay.
+
+> [!NOTE]
+> The installer is **not digitally signed**, so Windows may warn about an unknown publisher. Download it only from this page. Its SHA-256 is in the release notes, and its source is in [`instalador/`](instalador).
+
+<details>
+<summary>Manual installation, without the installer</summary>
+
 1. Download the kit from [Releases](https://github.com/yarlleyzin/Mamodo-Battles-Recompiled/releases) and extract it to a folder of its own.
 2. Install the build tools, once. Open PowerShell and run:
 
@@ -70,6 +83,8 @@ Other regions, including the Western *Zatch Bell! Mamodo Battles*, are different
 
    It checks your copy, downloads the open-source base and builds the game. This took 4 minutes on the test PC.
 4. Open **`Mamodo Battles Recompiled.exe`** and press **PLAY**.
+
+</details>
 
 Your saves live in the `saves` folder. Removing or updating texture packs never touches it.
 
@@ -95,7 +110,7 @@ Measured, in the units Windows shows.
 
 | | Download | On disk |
 |---|---|---|
-| Kit | 0.65 MB | |
+| Installer | 0.8 MB | |
 | Basic installation (Original) | build tools and open-source base | about 1.7 GB, including 1.2 GB of your disc image |
 | Remastered HD | 2.7 GB of tools and models | 1.0 GB |
 | Ultimate 4K, added to Remastered HD | nothing more, if the tools are still cached | + 0.9 GB |

@@ -21,6 +21,18 @@ if (-not $bash) { throw "Git Bash nao encontrado (instale o Git para Windows)." 
 "Conferindo a copia do jogo..."
 if ((Get-FileHash -LiteralPath $Iso -Algorithm SHA1).Hash -ne $sha1) { throw "Esta imagem nao e a versao suportada (SLPS-25479, SHA-1 $sha1)." }
 
+# numa instalacao pelo kit, a base acompanha o runtime.patch: um download interrompido recomeca e um patch novo substitui o antigo
+$marca = "$fonte\.git\mamodo.sha"; $sha = (Get-FileHash "$PSScriptRoot\runtime.patch").Hash
+if ($raiz -eq $PSScriptRoot -and (Test-Path "$fonte\.git") -and -not ((Test-Path $marca) -and (Get-Content $marca) -eq $sha)) {
+    $tem = & { $ErrorActionPreference = "Continue"; git -C $fonte cat-file -t "$base" 2>$null }
+    if ($tem -eq "commit") {
+        git -C $fonte reset -q --hard $base
+        if ($LASTEXITCODE) { throw "nao foi possivel atualizar a base" }
+        git -C $fonte apply "$PSScriptRoot\runtime.patch"
+        if ($LASTEXITCODE) { throw "as mudancas do projeto nao puderam ser aplicadas" }
+        Set-Content $marca $sha
+    } else { Remove-Item -Recurse -Force $fonte }
+}
 if (-not (Test-Path "$fonte\.git")) {
     git clone https://github.com/exoteric33/ps2-native-recomp.git $fonte
     if ($LASTEXITCODE) { throw "git clone falhou" }
@@ -28,9 +40,13 @@ if (-not (Test-Path "$fonte\.git")) {
     if ($LASTEXITCODE) { throw "versao $base nao encontrada" }
     git -C $fonte apply "$PSScriptRoot\runtime.patch"
     if ($LASTEXITCODE) { throw "as mudancas do projeto nao puderam ser aplicadas" }
+    Set-Content $marca $sha
 }
 New-Item -ItemType Directory -Force "$fonte\games\gash2", "$raiz\builds\v0.0.4", "$raiz\saves" | Out-Null
-if (-not (Test-Path "$fonte\games\gash2\disc.iso")) { Copy-Item -LiteralPath $Iso "$fonte\games\gash2\disc.iso" }
+if (-not (Test-Path "$fonte\games\gash2\disc.iso")) {
+    Copy-Item -LiteralPath $Iso "$fonte\games\gash2\disc.iso.parte" -Force   # so vira disc.iso depois de completa
+    Move-Item "$fonte\games\gash2\disc.iso.parte" "$fonte\games\gash2\disc.iso"
+}
 "Recompilando o jogo (demora)..."
 $pnach = "botoes_ocidentais", "largura_letras", "tela_larga", "lista_rapida" | ForEach-Object { "--pnach", "../../mods/$_.pnach" }
 # o projeto base descompacta com "unzip", que nem todo Git para Windows tem: entra um substituto sobre o tar do Windows

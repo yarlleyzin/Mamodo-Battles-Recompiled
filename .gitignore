@@ -26,6 +26,8 @@
 !/release/*.ps1
 !/release/*.py
 !/release/runtime.patch
+!/instalador/
+!/instalador/*
 !/mods/
 !/mods/*.pnach
 !/localizacao/

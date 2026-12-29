@@ -1,6 +1,8 @@
 # Mudanças
 
-## Próxima versão
+## 0.0.10 (29/12/2026)
+- **Instalador** para Windows: confere a cópia, baixa o que falta com autorização, monta o jogo, cria atalhos e desinstala sem apagar saves.
+- Preparo: um download ou uma cópia interrompida não estraga mais a instalação, e uma versão nova atualiza a base.
 - Licença MIT aplicada ao código próprio do projeto.
 
 ## 0.0.9 (29/12/2026)
