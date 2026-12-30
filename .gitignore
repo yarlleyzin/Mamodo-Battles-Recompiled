@@ -32,3 +32,8 @@
 !/mods/*.pnach
 !/localizacao/
 !/localizacao/largo.patches
+!/tests/
+!/tests/*.py
+!/.github/
+!/.github/workflows/
+!/.github/workflows/*.yml
